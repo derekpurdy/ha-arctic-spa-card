@@ -32,7 +32,82 @@ const ESCAPE_HTML = {
   "'": "&#39;",
 };
 
+const CONFIG_LABELS = {
+  title: "Card title",
+  temperature: "Current temperature",
+  setpoint: "Setpoint sensor",
+  temperatureControl: "Temperature control",
+  ph: "pH reading",
+  phStatus: "pH status",
+  orp: "ORP reading",
+  orpStatus: "ORP status",
+  filterStatus: "Filter status",
+  filtrationDuration: "Filtration duration",
+  filtrationFrequency: "Filtration frequency",
+  pump1State: "Pump 1 state",
+  pump2State: "Pump 2 state",
+  pump3State: "Pump 3 state",
+  errors: "Active errors",
+  connected: "Spa connection",
+  spaboyConnected: "SpaBoy connection",
+  spaboyProducing: "SpaBoy producing",
+  filterSuspension: "Filter suspension",
+  lights: "Lights switch",
+  pump1: "Pump 1 switch",
+  pump2: "Pump 2 switch",
+  pump3: "Pump 3 switch",
+  boost: "Boost mode switch",
+};
+
 class ArcticSpaCard extends HTMLElement {
+  static getConfigForm() {
+    const entityFields = [
+      ["temperature", "sensor"],
+      ["setpoint", "sensor"],
+      ["temperatureControl", "number"],
+      ["ph", "sensor"],
+      ["phStatus", "sensor"],
+      ["orp", "sensor"],
+      ["orpStatus", "sensor"],
+      ["filterStatus", "sensor"],
+      ["filtrationDuration", "sensor"],
+      ["filtrationFrequency", "sensor"],
+      ["pump1State", "sensor"],
+      ["pump2State", "sensor"],
+      ["pump3State", "sensor"],
+      ["errors", "sensor"],
+      ["connected", "binary_sensor"],
+      ["spaboyConnected", "binary_sensor"],
+      ["spaboyProducing", "binary_sensor"],
+      ["filterSuspension", "binary_sensor"],
+      ["lights", "switch"],
+      ["pump1", "switch"],
+      ["pump2", "switch"],
+      ["pump3", "switch"],
+      ["boost", "switch"],
+    ].map(([name, domain]) => ({
+      name,
+      selector: { entity: { domain } },
+    }));
+
+    return {
+      schema: [
+        { name: "title", selector: { text: {} } },
+        {
+          type: "expandable",
+          name: "entities",
+          title: "Entity overrides (optional)",
+          schema: entityFields,
+        },
+      ],
+      computeLabel: (schema) => CONFIG_LABELS[schema.name],
+      computeHelper: (schema) =>
+        schema.name === "entities"
+          ? "Leave these blank to use the card's default Arctic Spa entity IDs."
+          : undefined,
+    };
+  }
+
   constructor() {
     super();
     this.attachShadow({ mode: "open" });
@@ -380,8 +455,10 @@ if (!customElements.get("arctic-spa-card")) {
 }
 
 window.customCards = window.customCards || [];
-window.customCards.push({
-  type: "arctic-spa-card",
-  name: "Arctic Spa Card",
-  description: "Monitor and control an Arctic Spa hot tub.",
-});
+if (!window.customCards.some((card) => card.type === "arctic-spa-card")) {
+  window.customCards.push({
+    type: "arctic-spa-card",
+    name: "Arctic Spa Card",
+    description: "Monitor and control an Arctic Spa hot tub.",
+  });
+}

@@ -22,14 +22,16 @@ A custom Home Assistant Lovelace card for the [Arctic Spa integration](https://g
 
 ## Configuration
 
-Add the card to a dashboard:
+Use the visual editor to set the card title and optionally choose entity overrides. By default, the card uses entity IDs generated from the integration's default **Arctic Spa** device name. Leave entity overrides blank to use those defaults. If your entity IDs differ, set the relevant keys in the visual editor or YAML.
+
+To configure the card in YAML:
 
 ```yaml
 type: custom:arctic-spa-card
 title: Backyard Spa
 ```
 
-By default, the card uses entity IDs generated from the integration's default **Arctic Spa** device name. If your entity IDs differ, set the relevant keys under `entities`. Any omitted keys keep their defaults.
+Entity overrides are optional; any omitted keys keep their defaults.
 
 ```yaml
 type: custom:arctic-spa-card
