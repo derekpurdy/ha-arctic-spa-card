@@ -2,6 +2,8 @@
 
 A custom Home Assistant Lovelace card for the [Arctic Spa integration](https://github.com/jensenbox/ha-arctic-spa), with separate Spa Controls and Water Care views. The controls view has a temperature dial with setpoint adjustment, pump and light controls, and filter status. Water Care shows SpaBoy pH/ORP readings and status, sanitizer production, and filtration details. Connectivity and active spa errors remain visible.
 
+[![Add this repository to Home Assistant](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=derekpurdy&repository=ha-arctic-spa-card&category=plugin)
+
 ## Screenshots
 
 ### Spa controls
