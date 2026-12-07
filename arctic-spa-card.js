@@ -24,6 +24,37 @@ const DEFAULT_ENTITIES = {
   boost: "switch.arctic_spa_boost_mode",
 };
 
+const ENTITY_FIELDS = [
+  ["temperature", "sensor"],
+  ["setpoint", "sensor"],
+  ["temperatureControl", "number"],
+  ["ph", "sensor"],
+  ["phStatus", "sensor"],
+  ["orp", "sensor"],
+  ["orpStatus", "sensor"],
+  ["filterStatus", "sensor"],
+  ["filtrationDuration", "sensor"],
+  ["filtrationFrequency", "sensor"],
+  ["pump1State", "sensor"],
+  ["pump2State", "sensor"],
+  ["pump3State", "sensor"],
+  ["pump4State", "sensor"],
+  ["pump5State", "sensor"],
+  ["errors", "sensor"],
+  ["connected", "binary_sensor"],
+  ["spaboyConnected", "binary_sensor"],
+  ["spaboyProducing", "binary_sensor"],
+  ["filterSuspension", "binary_sensor"],
+  ["lights", "switch"],
+  ["pump1", "switch"],
+  ["pump2", "switch"],
+  ["pump3", "switch"],
+  ["pump4", "switch"],
+  ["pump5", "switch"],
+  ["boost", "switch"],
+];
+const ENTITY_FIELD_KEYS = new Set(ENTITY_FIELDS.map(([name]) => name));
+
 const ESCAPE_HTML = {
   "&": "&amp;",
   "<": "&lt;",
@@ -70,35 +101,7 @@ class ArcticSpaCard extends HTMLElement {
   }
 
   static getConfigForm() {
-    const entityFields = [
-      ["temperature", "sensor"],
-      ["setpoint", "sensor"],
-      ["temperatureControl", "number"],
-      ["ph", "sensor"],
-      ["phStatus", "sensor"],
-      ["orp", "sensor"],
-      ["orpStatus", "sensor"],
-      ["filterStatus", "sensor"],
-      ["filtrationDuration", "sensor"],
-      ["filtrationFrequency", "sensor"],
-      ["pump1State", "sensor"],
-      ["pump2State", "sensor"],
-      ["pump3State", "sensor"],
-      ["pump4State", "sensor"],
-      ["pump5State", "sensor"],
-      ["errors", "sensor"],
-      ["connected", "binary_sensor"],
-      ["spaboyConnected", "binary_sensor"],
-      ["spaboyProducing", "binary_sensor"],
-      ["filterSuspension", "binary_sensor"],
-      ["lights", "switch"],
-      ["pump1", "switch"],
-      ["pump2", "switch"],
-      ["pump3", "switch"],
-      ["pump4", "switch"],
-      ["pump5", "switch"],
-      ["boost", "switch"],
-    ].map(([name, domain]) => ({
+    const entityFields = ENTITY_FIELDS.map(([name, domain]) => ({
       name,
       selector: { entity: { domain } },
     }));
@@ -111,19 +114,14 @@ class ArcticSpaCard extends HTMLElement {
           default: 3,
           selector: { number: { min: 1, max: 5, step: 1, mode: "slider" } },
         },
-        {
-          type: "expandable",
-          name: "entities",
-          title: "Entity overrides (optional)",
-          schema: entityFields,
-        },
+        ...entityFields,
       ],
       computeLabel: (schema) => CONFIG_LABELS[schema.name],
       computeHelper: (schema) =>
         schema.name === "pumpCount"
           ? "Choose 1 to 5 pump controls. The integration provides entities for up to three."
-          : schema.name === "entities"
-            ? "Leave these blank to use the card's default Arctic Spa entity IDs."
+          : ENTITY_FIELD_KEYS.has(schema.name)
+            ? "Leave blank to use the default Arctic Spa entity."
             : undefined,
     };
   }
@@ -536,13 +534,17 @@ class ArcticSpaCardEditor extends HTMLElement {
     }
 
     form.hass = this._hass;
-    form.data = {
-      ...this._config,
-      entities:
-        this._config.entities && typeof this._config.entities === "object"
-          ? this._config.entities
-          : {},
-    };
+    const data = { ...this._config };
+    const entities = data.entities;
+    delete data.entities;
+    if (entities && typeof entities === "object" && !Array.isArray(entities)) {
+      for (const [name] of ENTITY_FIELDS) {
+        if (Object.prototype.hasOwnProperty.call(entities, name)) {
+          data[name] = entities[name];
+        }
+      }
+    }
+    form.data = data;
     const configForm = ArcticSpaCard.getConfigForm();
     form.schema = configForm.schema;
     form.computeLabel = configForm.computeLabel;
@@ -550,7 +552,36 @@ class ArcticSpaCardEditor extends HTMLElement {
   }
 
   _handleValueChanged(event) {
-    const config = { ...this._config, ...event.detail.value };
+    const values = event.detail.value;
+    const currentEntities = this._config.entities;
+    const entities =
+      currentEntities && typeof currentEntities === "object" && !Array.isArray(currentEntities)
+        ? { ...currentEntities }
+        : {};
+    const nestedEntities = values.entities;
+    if (nestedEntities && typeof nestedEntities === "object" && !Array.isArray(nestedEntities)) {
+      Object.assign(entities, nestedEntities);
+    }
+
+    const updates = { ...values };
+    delete updates.entities;
+    for (const [name] of ENTITY_FIELDS) {
+      if (!Object.prototype.hasOwnProperty.call(values, name)) continue;
+      const entityId = values[name];
+      if (entityId === undefined || entityId === "") {
+        delete entities[name];
+      } else {
+        entities[name] = entityId;
+      }
+      delete updates[name];
+    }
+
+    const config = { ...this._config, ...updates };
+    if (Object.keys(entities).length > 0) {
+      config.entities = entities;
+    } else {
+      delete config.entities;
+    }
     this._config = config;
     this.dispatchEvent(
       new CustomEvent("config-changed", {

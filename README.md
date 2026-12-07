@@ -52,7 +52,10 @@ Missing or unknown entity data uses field-specific fallback text, and missing or
 
 ## Configuration
 
-Use the visual editor to set the title, choose the pump count, and optionally choose entity overrides. The editor includes selectors for supported entities, filtered by entity domain. Leave an override blank to use the default entity ID below.
+The visual editor shows the title, pump count, and every entity selector directly
+in the main form; none are hidden in a collapsed section. Leave an entity selector
+blank to use the default entity ID. YAML configuration keeps custom entity IDs in
+the `entities` mapping.
 
 Card-specific options are `title`, `pumpCount`, and `entities`:
 
@@ -60,7 +63,7 @@ Card-specific options are `title`, `pumpCount`, and `entities`:
 | --- | --- | --- | --- |
 | `title` | string | `Arctic Spa` | Title displayed in the card header. |
 | `pumpCount` | integer (1–5) | `3` | Number of pump controls to show. |
-| `entities` | mapping | See entity reference below | Optional entity ID overrides. Unspecified keys use defaults when available. |
+| `entities` | mapping | See entity reference below | Optional custom entity IDs. Unspecified keys use defaults when available. |
 
 Minimal YAML:
 
@@ -70,7 +73,7 @@ title: Backyard Spa
 pumpCount: 2
 ```
 
-Example with entity overrides:
+Example with custom entity IDs:
 
 ```yaml
 type: custom:arctic-spa-card
@@ -101,7 +104,7 @@ entities:
 
 ## Entity reference
 
-The defaults below match entity IDs created by the integration for its default **Arctic Spa** device name. If your entity IDs differ, choose replacements in the visual editor or override them in YAML. Entity IDs are case-sensitive.
+The defaults below match entity IDs created by the integration for its default **Arctic Spa** device name. If your entity IDs differ, select replacements in the visual editor or set them in the YAML `entities` mapping. Entity IDs are case-sensitive.
 
 | Key | Default entity ID | Used for |
 | --- | --- | --- |
@@ -118,8 +121,8 @@ The defaults below match entity IDs created by the integration for its default *
 | `pump1State` | `sensor.arctic_spa_pump_1_state` | Pump 1 off/low/high state. |
 | `pump2State` | `sensor.arctic_spa_pump_2_state` | Pump 2 off/low/high state. |
 | `pump3State` | `sensor.arctic_spa_pump_3_state` | Pump 3 off/low/high state. |
-| `pump4State` | None | Optional Pump 4 off/low/high state sensor; provide an entity override. |
-| `pump5State` | None | Optional Pump 5 off/low/high state sensor; provide an entity override. |
+| `pump4State` | None | Optional Pump 4 off/low/high state sensor; provide a custom entity ID. |
+| `pump5State` | None | Optional Pump 5 off/low/high state sensor; provide a custom entity ID. |
 | `errors` | `sensor.arctic_spa_errors` | Active spa errors. |
 | `connected` | `binary_sensor.arctic_spa_connected` | Spa online/offline indicator. |
 | `spaboyConnected` | `binary_sensor.arctic_spa_spaboy_connected` | SpaBoy connection state. |
@@ -129,8 +132,8 @@ The defaults below match entity IDs created by the integration for its default *
 | `pump1` | `switch.arctic_spa_pump_1_jets` | Pump 1 toggle. |
 | `pump2` | `switch.arctic_spa_pump_2_jets` | Pump 2 toggle. |
 | `pump3` | `switch.arctic_spa_pump_3_jets` | Pump 3 toggle. |
-| `pump4` | None | Optional Pump 4 switch; provide an entity override to control it. |
-| `pump5` | None | Optional Pump 5 switch; provide an entity override to control it. |
+| `pump4` | None | Optional Pump 4 switch; provide a custom entity ID to control it. |
+| `pump5` | None | Optional Pump 5 switch; provide a custom entity ID to control it. |
 | `boost` | `switch.arctic_spa_boost_mode` | Boost Mode toggle. |
 
 Set `pumpCount` to an integer from 1 to 5 to choose how many pump controls to

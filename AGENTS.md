@@ -8,9 +8,10 @@
 
 ## Entity and configuration contract
 
-- Keep `DEFAULT_ENTITIES`, the visual-editor selectors, YAML `entities` overrides, and the entity-reference table in `README.md` synchronized. The README is the user-facing reference for every supported key and its default entity ID.
+- Keep `DEFAULT_ENTITIES`, the visible visual-editor selectors, YAML `entities` mapping, and the entity-reference table in `README.md` synchronized. The README is the user-facing reference for every supported key and its default entity ID.
 - Preserve the current `title` and `entities` configuration shape. Keep `getConfigForm()` and `getConfigElement()` working together; Home Assistant frontends may rely on either editor API. The editor must pass Home Assistant's `hass` object to `ha-form` and emit a complete `config-changed` event when values change.
-- Use the matching entity domains in editor selectors (`sensor`, `number`, `binary_sensor`, and `switch`). Leave overrides optional so the default Arctic Spa entity IDs continue to work.
+- Keep all entity selectors visible in the main editor form rather than behind an expandable section. Flatten editor form values into top-level selectors, then emit the existing nested `entities` mapping so saved YAML remains compatible.
+- Use the matching entity domains in editor selectors (`sensor`, `number`, `binary_sensor`, and `switch`). Leave entity selections optional so the default Arctic Spa entity IDs continue to work.
 - Use switch entities for pump, light, and boost actions, and the temperature number entity for setpoint changes. Read temperature units and limits from entity metadata. Filtration duration and frequency are display-only in this card.
 - Display the pump state sensors' reported `off`, `low`, or `high` values; pump switch actions still command high or off.
 - Keep the `pumpCount` setting an integer from 1 to 5 (default 3) and render that many pump controls. The current Arctic Spa integration provides entities for Pumps 1–3; Pumps 4–5 require optional entity overrides.
