@@ -60,6 +60,10 @@ const CONFIG_LABELS = {
 };
 
 class ArcticSpaCard extends HTMLElement {
+  static getConfigElement() {
+    return document.createElement("arctic-spa-card-editor");
+  }
+
   static getConfigForm() {
     const entityFields = [
       ["temperature", "sensor"],
@@ -448,6 +452,70 @@ class ArcticSpaCard extends HTMLElement {
     }
     this._render();
   }
+}
+
+class ArcticSpaCardEditor extends HTMLElement {
+  constructor() {
+    super();
+    this.attachShadow({ mode: "open" });
+    this._config = {};
+    this._hass = undefined;
+    this._handleValueChanged = this._handleValueChanged.bind(this);
+  }
+
+  setConfig(config) {
+    this._config = config;
+    this._render();
+  }
+
+  set hass(hass) {
+    this._hass = hass;
+    this._render();
+  }
+
+  get hass() {
+    return this._hass;
+  }
+
+  _render() {
+    if (!this.shadowRoot || !this._config) return;
+
+    let form = this.shadowRoot.querySelector("ha-form");
+    if (!form) {
+      this.shadowRoot.innerHTML = "<ha-form></ha-form>";
+      form = this.shadowRoot.querySelector("ha-form");
+      form.addEventListener("value-changed", this._handleValueChanged);
+    }
+
+    form.hass = this._hass;
+    form.data = {
+      ...this._config,
+      entities:
+        this._config.entities && typeof this._config.entities === "object"
+          ? this._config.entities
+          : {},
+    };
+    const configForm = ArcticSpaCard.getConfigForm();
+    form.schema = configForm.schema;
+    form.computeLabel = configForm.computeLabel;
+    form.computeHelper = configForm.computeHelper;
+  }
+
+  _handleValueChanged(event) {
+    const config = { ...this._config, ...event.detail.value };
+    this._config = config;
+    this.dispatchEvent(
+      new CustomEvent("config-changed", {
+        detail: { config },
+        bubbles: true,
+        composed: true,
+      }),
+    );
+  }
+}
+
+if (!customElements.get("arctic-spa-card-editor")) {
+  customElements.define("arctic-spa-card-editor", ArcticSpaCardEditor);
 }
 
 if (!customElements.get("arctic-spa-card")) {
