@@ -12,6 +12,23 @@ A custom Home Assistant Lovelace card for the [Arctic Spa integration](https://g
 
 ![Arctic Spa card showing the Water Care view](./screenshots/water-care.png)
 
+## Features
+
+### Spa Controls
+
+- Displays current water temperature and the target setpoint in a temperature dial.
+- Raises or lowers the target using the integration's Temperature Setpoint number entity. The card reads the number entity's unit, minimum, maximum, and step when available.
+- Toggles Pump 1, Pump 2, Pump 3, lights, and Boost Mode using their switch entities. Pump 1's integration switch selects high speed.
+- Shows the current filter status.
+
+### Water Care
+
+- Displays pH and ORP readings with their units and the corresponding status sensors. Statuses containing `OK` are highlighted as good; other statuses are highlighted for attention.
+- Displays SpaBoy sanitizer production, SpaBoy connectivity, filter suspension, filter status, filtration duration, and filtration frequency.
+- Shows an online, offline, or unknown connection indicator and any active spa errors on either tab.
+
+Missing or unknown entity data uses field-specific fallback text, and missing or unavailable switches are disabled. Service-call failures appear on the card and are logged in the browser console.
+
 ## Installation
 
 ### HACS
@@ -32,16 +49,23 @@ A custom Home Assistant Lovelace card for the [Arctic Spa integration](https://g
 
 ## Configuration
 
-Use the visual editor to set the card title and optionally choose entity overrides. By default, the card uses entity IDs generated from the integration's default **Arctic Spa** device name. Leave entity overrides blank to use those defaults. If your entity IDs differ, set the relevant keys in the visual editor or YAML.
+Use the visual editor to set the title and optionally choose entity overrides. The editor includes selectors for all supported entities, filtered by entity domain. Leave an override blank to use the default entity ID below.
 
-To configure the card in YAML:
+Card-specific options are `title` and `entities`:
+
+| Option | Type | Default | Description |
+| --- | --- | --- | --- |
+| `title` | string | `Arctic Spa` | Title displayed in the card header. |
+| `entities` | mapping | See entity reference below | Optional entity ID overrides. Unspecified keys use their defaults. |
+
+Minimal YAML:
 
 ```yaml
 type: custom:arctic-spa-card
 title: Backyard Spa
 ```
 
-Entity overrides are optional; any omitted keys keep their defaults.
+Example with entity overrides:
 
 ```yaml
 type: custom:arctic-spa-card
@@ -57,18 +81,36 @@ entities:
   boost: switch.arctic_spa_boost_mode
 ```
 
-Supported `entities` keys are:
+## Entity reference
 
-| Key | Integration entity |
-| --- | --- |
-| `temperature`, `setpoint`, `temperatureControl` | Temperature, Setpoint, Temperature Setpoint number |
-| `ph`, `phStatus`, `orp`, `orpStatus` | SpaBoy pH/ORP readings and status |
-| `filterStatus`, `filtrationDuration`, `filtrationFrequency` | Filter status and cycle settings |
-| `pump1State`, `pump2State`, `pump3State` | Pump state sensors |
-| `errors` | Active spa errors sensor |
-| `connected`, `spaboyConnected`, `spaboyProducing`, `filterSuspension` | Connectivity and status binary sensors |
-| `lights`, `pump1`, `pump2`, `pump3`, `boost` | Light, pump, and boost switches |
+The defaults below match entity IDs created by the integration for its default **Arctic Spa** device name. If your entity IDs differ, choose replacements in the visual editor or override them in YAML. Entity IDs are case-sensitive.
 
-Pump 3 is shown when its switch key is present. The card controls pumps, lights, and boost through their integration switch entities, and sets temperature through the integration's number entity. Pump 3 entities are available in the integration source, although its feature summary may not mention them.
+| Key | Default entity ID | Used for |
+| --- | --- | --- |
+| `temperature` | `sensor.arctic_spa_temperature` | Current water temperature. |
+| `setpoint` | `sensor.arctic_spa_setpoint` | Setpoint reading used if the number entity is not present. |
+| `temperatureControl` | `number.arctic_spa_temperature_setpoint` | Target temperature and plus/minus control. |
+| `ph` | `sensor.arctic_spa_ph` | SpaBoy pH reading. |
+| `phStatus` | `sensor.arctic_spa_ph_status` | pH status and good/attention highlighting. |
+| `orp` | `sensor.arctic_spa_orp` | SpaBoy ORP reading. |
+| `orpStatus` | `sensor.arctic_spa_orp_status` | ORP status and good/attention highlighting. |
+| `filterStatus` | `sensor.arctic_spa_filter_status` | Filter state in both views. |
+| `filtrationDuration` | `sensor.arctic_spa_filtration_duration` | Filtration duration reading. |
+| `filtrationFrequency` | `sensor.arctic_spa_filtration_frequency` | Filtration cycles per day reading. |
+| `pump1State` | `sensor.arctic_spa_pump_1_state` | Pump 1 running state. |
+| `pump2State` | `sensor.arctic_spa_pump_2_state` | Pump 2 running state. |
+| `pump3State` | `sensor.arctic_spa_pump_3_state` | Pump 3 running state. |
+| `errors` | `sensor.arctic_spa_errors` | Active spa errors. |
+| `connected` | `binary_sensor.arctic_spa_connected` | Spa online/offline indicator. |
+| `spaboyConnected` | `binary_sensor.arctic_spa_spaboy_connected` | SpaBoy connection state. |
+| `spaboyProducing` | `binary_sensor.arctic_spa_spaboy_producing` | Sanitizer production state. |
+| `filterSuspension` | `binary_sensor.arctic_spa_filter_suspension` | Filter suspension state. |
+| `lights` | `switch.arctic_spa_lights` | Light toggle. |
+| `pump1` | `switch.arctic_spa_pump_1_jets` | Pump 1 toggle. |
+| `pump2` | `switch.arctic_spa_pump_2_jets` | Pump 2 toggle. |
+| `pump3` | `switch.arctic_spa_pump_3_jets` | Pump 3 toggle. |
+| `boost` | `switch.arctic_spa_boost_mode` | Boost Mode toggle. |
 
-Temperature units and slider bounds are read from Home Assistant entity metadata when available. Sensor readings update on the integration's polling interval.
+Pump 3 is shown by default; set `entities.pump3: null` in YAML to hide its control. The card displays filtration duration and frequency but does not edit them. It also does not show chlorine level, cell life, or spa usage because the integration does not expose those values as entities.
+
+The card refreshes when Home Assistant updates its entity states. The referenced integration currently polls the spa every 60 seconds. Boost Mode state is tracked locally by the integration and may show as off after Home Assistant restarts, even if the spa's actual boost state differs.
