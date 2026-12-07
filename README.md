@@ -20,7 +20,8 @@ A custom Home Assistant Lovelace card for the [Arctic Spa integration](https://g
 
 - Displays current water temperature and the target setpoint in a temperature dial.
 - Raises or lowers the target using the integration's Temperature Setpoint number entity. The card reads the number entity's unit, minimum, maximum, and step when available.
-- Toggles Pump 1, Pump 2, Pump 3, lights, and Boost Mode using their switch entities. Pump 1's integration switch selects high speed.
+- Shows 1–5 pump controls, configurable with `pumpCount` (default: 3), plus lights and Boost Mode. Pump controls display the reported `Off`, `Low`, or `High` state from their state sensors; turning a pump switch on commands high speed, and turning it off commands off.
+- The referenced integration provides entities for up to three pumps. Pumps 4 and 5 require custom switch entity overrides; optional state sensor overrides can provide their displayed states.
 - Shows the current filter status.
 
 ### Water Care
@@ -51,20 +52,22 @@ Missing or unknown entity data uses field-specific fallback text, and missing or
 
 ## Configuration
 
-Use the visual editor to set the title and optionally choose entity overrides. The editor includes selectors for all supported entities, filtered by entity domain. Leave an override blank to use the default entity ID below.
+Use the visual editor to set the title, choose the pump count, and optionally choose entity overrides. The editor includes selectors for supported entities, filtered by entity domain. Leave an override blank to use the default entity ID below.
 
-Card-specific options are `title` and `entities`:
+Card-specific options are `title`, `pumpCount`, and `entities`:
 
 | Option | Type | Default | Description |
 | --- | --- | --- | --- |
 | `title` | string | `Arctic Spa` | Title displayed in the card header. |
-| `entities` | mapping | See entity reference below | Optional entity ID overrides. Unspecified keys use their defaults. |
+| `pumpCount` | integer (1–5) | `3` | Number of pump controls to show. |
+| `entities` | mapping | See entity reference below | Optional entity ID overrides. Unspecified keys use defaults when available. |
 
 Minimal YAML:
 
 ```yaml
 type: custom:arctic-spa-card
 title: Backyard Spa
+pumpCount: 2
 ```
 
 Example with entity overrides:
@@ -83,6 +86,19 @@ entities:
   boost: switch.arctic_spa_boost_mode
 ```
 
+To show five pumps, set `pumpCount: 5` and map the extra pump entities if
+available:
+
+```yaml
+type: custom:arctic-spa-card
+pumpCount: 5
+entities:
+  pump4: switch.your_pump_4
+  pump4State: sensor.your_pump_4_state
+  pump5: switch.your_pump_5
+  pump5State: sensor.your_pump_5_state
+```
+
 ## Entity reference
 
 The defaults below match entity IDs created by the integration for its default **Arctic Spa** device name. If your entity IDs differ, choose replacements in the visual editor or override them in YAML. Entity IDs are case-sensitive.
@@ -99,9 +115,11 @@ The defaults below match entity IDs created by the integration for its default *
 | `filterStatus` | `sensor.arctic_spa_filter_status` | Filter state in both views. |
 | `filtrationDuration` | `sensor.arctic_spa_filtration_duration` | Filtration duration reading. |
 | `filtrationFrequency` | `sensor.arctic_spa_filtration_frequency` | Filtration cycles per day reading. |
-| `pump1State` | `sensor.arctic_spa_pump_1_state` | Pump 1 running state. |
-| `pump2State` | `sensor.arctic_spa_pump_2_state` | Pump 2 running state. |
-| `pump3State` | `sensor.arctic_spa_pump_3_state` | Pump 3 running state. |
+| `pump1State` | `sensor.arctic_spa_pump_1_state` | Pump 1 off/low/high state. |
+| `pump2State` | `sensor.arctic_spa_pump_2_state` | Pump 2 off/low/high state. |
+| `pump3State` | `sensor.arctic_spa_pump_3_state` | Pump 3 off/low/high state. |
+| `pump4State` | None | Optional Pump 4 off/low/high state sensor; provide an entity override. |
+| `pump5State` | None | Optional Pump 5 off/low/high state sensor; provide an entity override. |
 | `errors` | `sensor.arctic_spa_errors` | Active spa errors. |
 | `connected` | `binary_sensor.arctic_spa_connected` | Spa online/offline indicator. |
 | `spaboyConnected` | `binary_sensor.arctic_spa_spaboy_connected` | SpaBoy connection state. |
@@ -111,8 +129,17 @@ The defaults below match entity IDs created by the integration for its default *
 | `pump1` | `switch.arctic_spa_pump_1_jets` | Pump 1 toggle. |
 | `pump2` | `switch.arctic_spa_pump_2_jets` | Pump 2 toggle. |
 | `pump3` | `switch.arctic_spa_pump_3_jets` | Pump 3 toggle. |
+| `pump4` | None | Optional Pump 4 switch; provide an entity override to control it. |
+| `pump5` | None | Optional Pump 5 switch; provide an entity override to control it. |
 | `boost` | `switch.arctic_spa_boost_mode` | Boost Mode toggle. |
 
-Pump 3 is shown by default; set `entities.pump3: null` in YAML to hide its control. The card displays filtration duration and frequency but does not edit them. It also does not show chlorine level, cell life, or spa usage because the integration does not expose those values as entities.
+Set `pumpCount` to an integer from 1 to 5 to choose how many pump controls to
+show. The default is 3. The referenced integration currently provides entities
+only for Pumps 1–3; Pumps 4 and 5 are disabled until you map their switch entity
+IDs in `entities`. You can also map their state sensors if available. The card
+supports `entities.pumpN: null` to hide an individual pump control. It displays
+filtration duration and frequency but does not edit them. It also does not show
+chlorine level, cell life, or spa usage because the integration does not expose
+those values as entities.
 
 The card refreshes when Home Assistant updates its entity states. The referenced integration currently polls the spa every 60 seconds. Boost Mode state is tracked locally by the integration and may show as off after Home Assistant restarts, even if the spa's actual boost state differs.

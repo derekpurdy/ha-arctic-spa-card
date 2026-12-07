@@ -34,6 +34,7 @@ const ESCAPE_HTML = {
 
 const CONFIG_LABELS = {
   title: "Card title",
+  pumpCount: "Number of pumps",
   temperature: "Current temperature",
   setpoint: "Setpoint sensor",
   temperatureControl: "Temperature control",
@@ -47,6 +48,8 @@ const CONFIG_LABELS = {
   pump1State: "Pump 1 state",
   pump2State: "Pump 2 state",
   pump3State: "Pump 3 state",
+  pump4State: "Pump 4 state",
+  pump5State: "Pump 5 state",
   errors: "Active errors",
   connected: "Spa connection",
   spaboyConnected: "SpaBoy connection",
@@ -56,6 +59,8 @@ const CONFIG_LABELS = {
   pump1: "Pump 1 switch",
   pump2: "Pump 2 switch",
   pump3: "Pump 3 switch",
+  pump4: "Pump 4 switch",
+  pump5: "Pump 5 switch",
   boost: "Boost mode switch",
 };
 
@@ -79,6 +84,8 @@ class ArcticSpaCard extends HTMLElement {
       ["pump1State", "sensor"],
       ["pump2State", "sensor"],
       ["pump3State", "sensor"],
+      ["pump4State", "sensor"],
+      ["pump5State", "sensor"],
       ["errors", "sensor"],
       ["connected", "binary_sensor"],
       ["spaboyConnected", "binary_sensor"],
@@ -88,6 +95,8 @@ class ArcticSpaCard extends HTMLElement {
       ["pump1", "switch"],
       ["pump2", "switch"],
       ["pump3", "switch"],
+      ["pump4", "switch"],
+      ["pump5", "switch"],
       ["boost", "switch"],
     ].map(([name, domain]) => ({
       name,
@@ -98,6 +107,11 @@ class ArcticSpaCard extends HTMLElement {
       schema: [
         { name: "title", selector: { text: {} } },
         {
+          name: "pumpCount",
+          default: 3,
+          selector: { number: { min: 1, max: 5, step: 1, mode: "slider" } },
+        },
+        {
           type: "expandable",
           name: "entities",
           title: "Entity overrides (optional)",
@@ -106,9 +120,11 @@ class ArcticSpaCard extends HTMLElement {
       ],
       computeLabel: (schema) => CONFIG_LABELS[schema.name],
       computeHelper: (schema) =>
-        schema.name === "entities"
-          ? "Leave these blank to use the card's default Arctic Spa entity IDs."
-          : undefined,
+        schema.name === "pumpCount"
+          ? "Choose 1 to 5 pump controls. The integration provides entities for up to three."
+          : schema.name === "entities"
+            ? "Leave these blank to use the card's default Arctic Spa entity IDs."
+            : undefined,
     };
   }
 
@@ -125,6 +141,12 @@ class ArcticSpaCard extends HTMLElement {
   setConfig(config) {
     if (!config || typeof config !== "object" || Array.isArray(config)) {
       throw new Error("Provide a valid Arctic Spa card configuration.");
+    }
+    if (
+      config.pumpCount !== undefined &&
+      (!Number.isInteger(config.pumpCount) || config.pumpCount < 1 || config.pumpCount > 5)
+    ) {
+      throw new Error("Pump count must be an integer from 1 to 5.");
     }
 
     this._config = config;
@@ -195,17 +217,25 @@ class ArcticSpaCard extends HTMLElement {
   _control(key, title, icon, stateKey) {
     const entityId = this._entities()[key];
     const state = this._entity(key)?.state;
-    const sensorState = stateKey ? this._value(stateKey, "off") : "off";
-    const isOn = state === "on" || (stateKey && sensorState !== "off");
+    const rawSensorState = stateKey ? this._entity(stateKey)?.state : undefined;
+    const sensorState =
+      typeof rawSensorState === "string" ? rawSensorState.trim().toLowerCase() : "";
+    const sensorAvailable =
+      sensorState !== "" && sensorState !== "unknown" && sensorState !== "unavailable";
+    const isOn = state === "on" || (sensorAvailable && sensorState !== "off");
     const unavailable =
       !entityId || !this._entity(key) || state === "unavailable" || state === "unknown";
+    const sensorLabel = { off: "Off", low: "Low", high: "High" }[sensorState];
+    const stateLabel = unavailable
+      ? "Unavailable"
+      : (sensorLabel ?? (isOn ? "On" : "Off"));
     return `
       <button class="control${isOn ? " active" : ""}" type="button"
         data-control="${key}" aria-pressed="${Boolean(isOn)}"
-        aria-label="${title}: ${isOn ? "on" : "off"}"${unavailable ? " disabled" : ""}>
+        aria-label="${title}: ${this._escape(stateLabel)}"${unavailable ? " disabled" : ""}>
         <ha-icon icon="${icon}"></ha-icon>
         <span>${title}</span>
-        <span class="control-state">${unavailable ? "Unavailable" : isOn ? "On" : "Off"}</span>
+        <span class="control-state">${this._escape(stateLabel)}</span>
       </button>`;
   }
 
@@ -235,12 +265,26 @@ class ArcticSpaCard extends HTMLElement {
       spaboyProducing === "on" ? "producing" : spaboyProducing === "off" ? "idle" : "unavailable";
     const title = this._escape(this._config.title || "Arctic Spa");
     const isWaterCare = this._activeTab === "water-care";
-    const pumpControls = `
-      ${this._control("pump1", "Pump 1", "mdi:pump", "pump1State")}
-      ${this._control("pump2", "Pump 2", "mdi:pump", "pump2State")}
-      ${this._entities().pump3 ? this._control("pump3", "Pump 3", "mdi:pump", "pump3State") : ""}
-      ${this._control("lights", "Lights", "mdi:lightbulb-outline")}
-      ${this._control("boost", "Boost mode", "mdi:rocket-launch")}`;
+    const pumpCount = this._config.pumpCount ?? 3;
+    const entityOverrides = this._config.entities;
+    const pumpControls = Array.from({ length: pumpCount }, (_, index) => {
+      const pumpNumber = index + 1;
+      const pumpKey = `pump${pumpNumber}`;
+      if (
+        entityOverrides &&
+        typeof entityOverrides === "object" &&
+        !Array.isArray(entityOverrides) &&
+        entityOverrides[pumpKey] === null
+      ) {
+        return "";
+      }
+      return this._control(
+        pumpKey,
+        `Pump ${pumpNumber}`,
+        "mdi:pump",
+        `pump${pumpNumber}State`,
+      );
+    }).join("");
     const controlView = `
       <section class="temperature-panel">
         <div class="section-title"><ha-icon icon="mdi:thermometer"></ha-icon><h3>Temperature</h3></div>
@@ -260,7 +304,11 @@ class ArcticSpaCard extends HTMLElement {
       </section>
       <section class="section">
         <div class="section-title"><ha-icon icon="mdi:water-pump"></ha-icon><h3>Pumps &amp; controls</h3></div>
-        <div class="controls">${pumpControls}</div>
+        <div class="controls">
+          ${pumpControls}
+          ${this._control("lights", "Lights", "mdi:lightbulb-outline")}
+          ${this._control("boost", "Boost mode", "mdi:rocket-launch")}
+        </div>
       </section>`;
     const waterCareView = `
       <section class="section chemistry-section">
