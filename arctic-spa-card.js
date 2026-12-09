@@ -212,7 +212,7 @@ class ArcticSpaCard extends HTMLElement {
       : { label: "Offline", className: "offline" };
   }
 
-  _control(key, title, icon, stateKey) {
+  _controlState(key, stateKey) {
     const entityId = this._entities()[key];
     const state = this._entity(key)?.state;
     const rawSensorState = stateKey ? this._entity(stateKey)?.state : undefined;
@@ -227,6 +227,11 @@ class ArcticSpaCard extends HTMLElement {
     const stateLabel = unavailable
       ? "Unavailable"
       : (sensorLabel ?? (isOn ? "On" : "Off"));
+    return { isOn, unavailable, stateLabel };
+  }
+
+  _control(key, title, icon, stateKey) {
+    const { isOn, unavailable, stateLabel } = this._controlState(key, stateKey);
     return `
       <button class="control${isOn ? " active" : ""}" type="button"
         data-control="${key}" aria-pressed="${Boolean(isOn)}"
@@ -234,6 +239,37 @@ class ArcticSpaCard extends HTMLElement {
         <ha-icon icon="${icon}"></ha-icon>
         <span>${title}</span>
         <span class="control-state">${this._escape(stateLabel)}</span>
+      </button>`;
+  }
+
+  _lightControl() {
+    const { isOn, unavailable, stateLabel } = this._controlState("lights");
+    return `
+      <div class="light-row">
+        <div class="light-label"><ha-icon icon="mdi:lightbulb-outline"></ha-icon><span>Lights</span></div>
+        <button class="light-toggle${isOn ? " active" : ""}" type="button" role="switch"
+          data-control="lights" aria-checked="${Boolean(isOn)}"
+          aria-label="Lights: ${this._escape(stateLabel)}"${unavailable ? " disabled" : ""}>
+          <span class="light-toggle-thumb"></span>
+          <span class="light-toggle-state">${this._escape(stateLabel)}</span>
+        </button>
+      </div>`;
+  }
+
+  _pumpControl(pumpNumber) {
+    const key = `pump${pumpNumber}`;
+    const { isOn, unavailable, stateLabel } = this._controlState(
+      key,
+      `${key}State`,
+    );
+    const title = `Pump ${pumpNumber}`;
+    return `
+      <button class="pump-button${isOn ? " active" : ""}" type="button"
+        data-control="${key}" aria-pressed="${Boolean(isOn)}"
+        aria-label="${title}: ${this._escape(stateLabel)}"
+        title="${title}: ${this._escape(stateLabel)}"${unavailable ? " disabled" : ""}>
+        <span class="pump-button-main"><span>${pumpNumber}</span><ha-icon icon="mdi:waves" aria-hidden="true"></ha-icon></span>
+        <span class="pump-state">${this._escape(stateLabel)}</span>
       </button>`;
   }
 
@@ -276,12 +312,7 @@ class ArcticSpaCard extends HTMLElement {
       ) {
         return "";
       }
-      return this._control(
-        pumpKey,
-        `Pump ${pumpNumber}`,
-        "mdi:pump",
-        `pump${pumpNumber}State`,
-      );
+      return this._pumpControl(pumpNumber);
     }).join("");
     const controlView = `
       <section class="temperature-panel">
@@ -301,11 +332,15 @@ class ArcticSpaCard extends HTMLElement {
         <div class="filter-chip"><ha-icon icon="mdi:air-filter"></ha-icon>Filter: ${this._escape(this._value("filterStatus", "Unavailable"))}</div>
       </section>
       <section class="section">
-        <div class="section-title"><ha-icon icon="mdi:water-pump"></ha-icon><h3>Pumps &amp; controls</h3></div>
+        <div class="section-title"><ha-icon icon="mdi:water"></ha-icon><h3>Pumps</h3></div>
+        <div class="pump-panel">
+          <div class="spa-illustration" aria-hidden="true"><ha-icon icon="mdi:hot-tub"></ha-icon></div>
+          <div class="pump-buttons" role="group" aria-label="Pump controls" style="--pump-count: ${pumpCount}">
+            ${pumpControls}
+          </div>
+        </div>
         <div class="controls">
-          ${pumpControls}
-          ${this._control("lights", "Lights", "mdi:lightbulb-outline")}
-          ${this._control("boost", "Boost mode", "mdi:rocket-launch")}
+          ${this._lightControl()}
         </div>
       </section>`;
     const waterCareView = `
@@ -318,7 +353,9 @@ class ArcticSpaCard extends HTMLElement {
         <div class="care-card">
           <div class="care-title"><ha-icon icon="mdi:water-sync"></ha-icon><span>SpaBoy sanitizer</span></div>
           <strong class="care-value">${this._escape(sanitizerStatus)}</strong>
-          <span class="care-caption">Status from SpaBoy Producing</span>
+        </div>
+        <div class="controls">
+          ${this._control("boost", "Boost mode", "mdi:rocket-launch")}
         </div>
       </div>
       <section class="section">
@@ -370,7 +407,7 @@ class ArcticSpaCard extends HTMLElement {
         .filter-chip ha-icon { --mdc-icon-size: 15px; }
         .section { padding: 18px 16px 0; }
         .section .section-title { margin-bottom: 10px; }
-        .controls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+        .controls { display: grid; grid-template-columns: 1fr; gap: 8px; margin-top: 12px; }
         .control { display: flex; align-items: center; gap: 9px; min-width: 0; min-height: 48px; padding: 10px; border: 1px solid var(--divider-color); border-radius: 12px; color: var(--primary-text-color); background: var(--card-background-color, var(--ha-card-background, white)); text-align: left; cursor: pointer; font: inherit; }
         .control ha-icon { flex: 0 0 auto; color: var(--secondary-text-color); --mdc-icon-size: 20px; }
         .control span:nth-of-type(1) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .8rem; }
@@ -378,6 +415,25 @@ class ArcticSpaCard extends HTMLElement {
         .control.active { border-color: color-mix(in srgb, var(--primary-color) 45%, var(--divider-color)); background: color-mix(in srgb, var(--primary-color) 7%, var(--card-background-color, white)); }
         .control.active ha-icon, .control.active .control-state { color: var(--primary-color); }
         .control:disabled { opacity: .55; cursor: not-allowed; }
+        .light-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 56px; padding: 8px 12px; border: 1px solid var(--divider-color); border-radius: 28px; color: var(--primary-text-color); background: var(--card-background-color, var(--ha-card-background, white)); }
+        .light-label { display: flex; align-items: center; gap: 9px; font-size: .9rem; font-weight: 600; }
+        .light-label ha-icon { color: var(--secondary-text-color); --mdc-icon-size: 21px; }
+        .light-toggle { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 92px; min-height: 38px; padding: 4px 10px 4px 4px; border: 0; border-radius: 22px; color: var(--primary-text-color); background: var(--secondary-background-color); cursor: pointer; font: inherit; }
+        .light-toggle.active { flex-direction: row-reverse; color: var(--text-primary-color, white); background: var(--primary-color); }
+        .light-toggle-thumb { flex: 0 0 30px; width: 30px; height: 30px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgb(0 0 0 / 35%); }
+        .light-toggle-state { font-size: .72rem; font-weight: 700; letter-spacing: .03em; text-transform: uppercase; white-space: nowrap; }
+        .light-toggle:disabled { opacity: .55; cursor: not-allowed; }
+        .pump-panel { padding: 12px; border: 1px solid var(--divider-color); border-radius: 15px; background: var(--card-background-color, var(--ha-card-background, white)); }
+        .spa-illustration { display: grid; place-items: center; height: 142px; margin-bottom: 12px; border-radius: 12px; background: radial-gradient(ellipse at center, color-mix(in srgb, var(--primary-color) 12%, var(--secondary-background-color)) 0%, var(--secondary-background-color) 72%); }
+        .spa-illustration ha-icon { color: var(--primary-color); opacity: .78; --mdc-icon-size: 112px; }
+        .pump-buttons { display: grid; grid-template-columns: repeat(var(--pump-count), minmax(0, 1fr)); gap: 8px; }
+        .pump-button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; min-width: 0; min-height: 64px; padding: 7px 3px; border: 1px solid var(--divider-color); border-radius: 12px; color: var(--primary-text-color); background: var(--secondary-background-color); cursor: pointer; font: inherit; }
+        .pump-button-main { display: flex; align-items: center; justify-content: center; gap: 5px; font-size: 1rem; font-weight: 700; line-height: 1; }
+        .pump-button-main ha-icon { color: var(--secondary-text-color); --mdc-icon-size: 22px; }
+        .pump-state { max-width: 100%; overflow: hidden; color: var(--secondary-text-color); font-size: .58rem; line-height: 1; text-overflow: ellipsis; white-space: nowrap; }
+        .pump-button.active { border-color: var(--primary-color); color: var(--text-primary-color, white); background: var(--primary-color); }
+        .pump-button.active .pump-button-main ha-icon, .pump-button.active .pump-state { color: var(--text-primary-color, white); }
+        .pump-button:disabled { opacity: .55; cursor: not-allowed; }
         .chemistry-section { padding-top: 16px; }
         .brand-mark { display: flex; align-items: center; gap: 6px; margin: 0 4px 12px; color: var(--primary-color); font-size: 1rem; font-style: italic; font-weight: 800; letter-spacing: .05em; }
         .brand-mark ha-icon { --mdc-icon-size: 17px; }
@@ -393,7 +449,6 @@ class ArcticSpaCard extends HTMLElement {
         .care-title { display: flex; align-items: center; gap: 7px; color: var(--secondary-text-color); font-size: .82rem; }
         .care-title ha-icon { --mdc-icon-size: 18px; }
         .care-value { font-size: 1.1rem; text-transform: capitalize; }
-        .care-caption { color: var(--secondary-text-color); font-size: .72rem; }
         .filtration-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 8px; padding: 13px; border: 1px solid var(--divider-color); border-radius: 14px; }
         .metric { display: flex; align-items: center; gap: 8px; min-width: 0; }
         .metric ha-icon { flex: 0 0 auto; color: var(--secondary-text-color); --mdc-icon-size: 19px; }
@@ -411,6 +466,10 @@ class ArcticSpaCard extends HTMLElement {
           .section { padding-right: 12px; padding-left: 12px; }
           .control { gap: 6px; padding: 9px 7px; }
           .control-state { font-size: .62rem; }
+          .pump-panel { padding: 9px; }
+          .pump-buttons { gap: 5px; }
+          .pump-button-main { gap: 3px; }
+          .pump-button-main ha-icon { --mdc-icon-size: 18px; }
           .chem-card { padding-right: 7px; }
         }
       </style>
