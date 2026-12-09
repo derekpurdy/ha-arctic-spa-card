@@ -292,6 +292,16 @@ class ArcticSpaCard extends HTMLElement {
       targetAvailable && Number.isFinite(target) && Number.isFinite(currentValue) && max > min
         ? Math.round(Math.max(0, Math.min(1, (currentValue - min) / (max - min))) * 75)
         : 0;
+    const dialLabels = Array.from({ length: 5 }, (_, index) => {
+      const fraction = index / 4;
+      const angle = ((225 + fraction * 270) * Math.PI) / 180;
+      const x = 50 + Math.sin(angle) * 53;
+      const y = 50 - Math.cos(angle) * 53;
+      const rawValue = min + (max - min) * fraction;
+      const value =
+        index === 0 ? min : index === 4 ? max : Math.round(rawValue);
+      return `<span class="dial-label" style="left: ${x}%; top: ${y}%">${this._escape(value)}</span>`;
+    }).join("");
     const errors = this._value("errors", "None");
     const hasErrors = errors !== "None" && errors !== "—" && errors !== "";
     const spaboyProducing = this._value("spaboyProducing", "unknown");
@@ -319,6 +329,7 @@ class ArcticSpaCard extends HTMLElement {
         <div class="section-title"><ha-icon icon="mdi:thermometer"></ha-icon><h3>Temperature</h3></div>
         <div class="dial">
           <div class="dial-ring" style="--progress: ${progress}%"><div class="dial-center"></div></div>
+          <div class="dial-scale" aria-hidden="true">${dialLabels}</div>
           <div class="dial-reading">
             <div class="current-temperature">${this._escape(current)}<small>${this._escape(this._unit("temperature") || "°F")}</small></div>
             <span class="target-temperature">Set to <strong>${targetAvailable ? this._escape(target) : "—"}${this._escape(this._unit("temperatureControl") || this._unit("setpoint") || "°F")}</strong></span>
@@ -392,8 +403,10 @@ class ArcticSpaCard extends HTMLElement {
         .section-title ha-icon { color: var(--secondary-text-color); --mdc-icon-size: 18px; }
         .section-title h3 { margin: 0; font-size: .9rem; font-weight: 600; }
         .dial { position: relative; display: grid; place-items: center; width: min(220px, 72vw); aspect-ratio: 1; margin: 0 auto; }
-        .dial-ring { position: absolute; inset: 3px; border-radius: 50%; background: conic-gradient(from 225deg, var(--primary-color) 0% var(--progress), var(--divider-color) var(--progress) 75%, transparent 75% 100%); }
+        .dial-ring { position: absolute; inset: 3px; border-radius: 50%; background: conic-gradient(from 225deg, transparent 0% var(--progress), var(--divider-color) var(--progress) 75%, transparent 75% 100%), conic-gradient(from 225deg, #498cf2 0%, #e44b56 75%, transparent 75% 100%); }
         .dial-center { position: absolute; inset: 12px; border-radius: 50%; background: var(--card-background-color, var(--ha-card-background, white)); }
+        .dial-scale { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+        .dial-label { position: absolute; transform: translate(-50%, -50%); color: var(--secondary-text-color); font-size: .62rem; font-weight: 500; line-height: 1; }
         .dial-reading { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; width: 100%; height: 100%; padding-top: 5px; }
         .current-temperature { font-size: clamp(2.6rem, 12vw, 3.8rem); line-height: 1; font-weight: 400; letter-spacing: -2px; }
         .current-temperature small { margin-left: 3px; font-size: .38em; font-weight: 600; letter-spacing: 0; vertical-align: top; }
@@ -438,7 +451,10 @@ class ArcticSpaCard extends HTMLElement {
         .brand-mark { display: flex; align-items: center; gap: 6px; margin: 0 4px 12px; color: var(--primary-color); font-size: 1rem; font-style: italic; font-weight: 800; letter-spacing: .05em; }
         .brand-mark ha-icon { --mdc-icon-size: 17px; }
         .chemistry-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-        .chem-card { position: relative; min-height: 125px; padding: 14px 12px 14px 18px; overflow: hidden; border: 1px solid var(--divider-color); border-radius: 15px; background: var(--secondary-background-color); }
+        .chem-card { position: relative; display: block; box-sizing: border-box; width: 100%; min-height: 125px; padding: 14px 12px 14px 18px; overflow: hidden; border: 1px solid var(--divider-color); border-radius: 15px; color: var(--primary-text-color); background: var(--secondary-background-color); font: inherit; text-align: left; cursor: pointer; }
+        .chem-card:hover:not(:disabled) { border-color: var(--primary-color); }
+        .chem-card:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 2px; }
+        .chem-card:disabled { opacity: .6; cursor: not-allowed; }
         .chem-card::before { position: absolute; top: 14px; bottom: 14px; left: 10px; width: 4px; border-radius: 4px; background: var(--chem-color, var(--primary-color)); content: ""; }
         .chem-heading { display: flex; justify-content: space-between; color: var(--secondary-text-color); font-size: .78rem; }
         .chem-heading ha-icon { --mdc-icon-size: 15px; }
@@ -496,6 +512,21 @@ class ArcticSpaCard extends HTMLElement {
         this._render();
       });
     });
+    this.shadowRoot.querySelectorAll("[data-history]").forEach((button) => {
+      button.addEventListener("click", () => {
+        const key = button.dataset.history;
+        const entityId = this._entities()[key];
+        if (!entityId || !this._entity(key)) return;
+
+        this.dispatchEvent(
+          new CustomEvent("hass-more-info", {
+            detail: { entityId },
+            bubbles: true,
+            composed: true,
+          }),
+        );
+      });
+    });
     this.shadowRoot.querySelectorAll("[data-control]").forEach((button) => {
       button.addEventListener("click", this._handleClick);
     });
@@ -506,14 +537,18 @@ class ArcticSpaCard extends HTMLElement {
 
   _chemistryCard(key, label, icon, statusKey) {
     const state = this._value(statusKey, "Unavailable");
+    const value = this._value(key);
     const statusClass = state.toLowerCase().includes("ok") ? "good" : "caution";
     const color = statusClass === "good" ? "var(--success-color, #429447)" : "var(--warning-color, #e1aa20)";
+    const unavailable = !this._entity(key);
     return `
-      <div class="chem-card ${statusClass}" style="--chem-color: ${color}">
-        <div class="chem-heading"><span>${label}</span><ha-icon icon="${icon}"></ha-icon></div>
-        <strong class="chem-value">${this._escape(this._value(key))}<small class="chem-unit">${this._escape(this._unit(key))}</small></strong>
+      <button class="chem-card ${statusClass}" type="button" data-history="${key}"
+        aria-label="Show history for ${label}"${unavailable ? " disabled" : ""}
+        style="--chem-color: ${color}">
+        <span class="chem-heading"><span>${label}</span><ha-icon icon="${icon}"></ha-icon></span>
+        <strong class="chem-value">${this._escape(value)}<small class="chem-unit">${this._escape(this._unit(key))}</small></strong>
         <span class="chem-status">${this._escape(state)}</span>
-      </div>`;
+      </button>`;
   }
 
   async _handleClick(event) {

@@ -18,7 +18,7 @@ A custom Home Assistant Lovelace card for the [Arctic Spa integration](https://g
 
 ### Spa Controls
 
-- Displays current water temperature and the target setpoint in a temperature dial.
+- Displays current water temperature and the target setpoint in a temperature dial with a blue-to-red gradient and five evenly spaced range labels.
 - Raises or lowers the target using the integration's Temperature Setpoint number entity. The card reads the number entity's unit, minimum, maximum, and step when available.
 - Shows 1–5 numbered pump buttons in a spa-themed panel, configurable with `pumpCount` (default: 3), plus a full-width Lights row with a switch-style button. Pump buttons display the reported `Off`, `Low`, or `High` state from their state sensors; turning a pump switch on commands high speed, and turning it off commands off.
 - The referenced integration provides entities for up to three pumps. Pumps 4 and 5 require custom switch entity overrides; optional state sensor overrides can provide their displayed states.
@@ -26,7 +26,7 @@ A custom Home Assistant Lovelace card for the [Arctic Spa integration](https://g
 
 ### Water Care
 
-- Displays pH and ORP readings with their units and the corresponding status sensors. Statuses containing `OK` are highlighted as good; other statuses are highlighted for attention.
+- Displays pH and ORP readings with their units and the corresponding status sensors. Click either reading to open its Home Assistant history; statuses containing `OK` are highlighted as good, and other statuses are highlighted for attention.
 - Displays SpaBoy sanitizer production and the Boost Mode control, plus SpaBoy connectivity, filter suspension, filter status, filtration duration, and filtration frequency.
 - Shows an online, offline, or unknown connection indicator and any active spa errors on either tab.
 
