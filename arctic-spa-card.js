@@ -415,8 +415,10 @@ class ArcticSpaCard extends HTMLElement {
         <div class="status-pills">
           <span class="pill">SpaBoy connection: ${this._escape(this._value("spaboyConnected", "unknown"))}</span>
           <span class="pill">Filter suspension: ${this._escape(this._value("filterSuspension", "unknown"))}</span>
-          <span class="pill">Power: ${this._escape(powerDisplay)}</span>
-          <span class="pill">Problem: ${this._escape(problemStatus)}</span>
+          <button class="pill" type="button" data-history="power"
+            aria-label="Show history for Power" title="Power: ${this._escape(powerDisplay)}"${!this._entity("power") ? " disabled" : ""}>Power: ${this._escape(powerDisplay)}</button>
+          <button class="pill" type="button" data-history="problem"
+            aria-label="Show history for Problem" title="Problem: ${this._escape(problemStatus)}"${!this._entity("problem") ? " disabled" : ""}>Problem: ${this._escape(problemStatus)}</button>
         </div>
       </section>`;
 
@@ -526,7 +528,10 @@ class ArcticSpaCard extends HTMLElement {
         .metric-value { font-size: .86rem; font-weight: 500; overflow-wrap: anywhere; }
         .metric-value small { color: var(--secondary-text-color); font-size: .76em; font-weight: 400; }
         .status-pills { display: grid; box-sizing: border-box; width: 100%; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-top: 10px; }
-        .pill { box-sizing: border-box; width: 100%; min-width: 0; overflow: hidden; padding: 6px 5px; border-radius: 14px; color: var(--secondary-text-color); background: var(--secondary-background-color); font-size: .62rem; text-overflow: ellipsis; white-space: nowrap; }
+        .pill { box-sizing: border-box; width: 100%; min-width: 0; overflow: hidden; padding: 6px 5px; border: 0; border-radius: 14px; color: var(--secondary-text-color); background: var(--secondary-background-color); font: inherit; font-size: .62rem; text-align: left; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; }
+        .pill:hover:not(:disabled) { filter: brightness(1.12); }
+        .pill:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 2px; }
+        .pill:disabled { opacity: .55; cursor: not-allowed; }
         .alert { margin: 16px 16px 0; padding: 10px 12px; border-radius: 10px; color: var(--error-color, #c62828); background: color-mix(in srgb, var(--error-color, #c62828) 10%, transparent); font-size: .82rem; }
         .message { margin: 12px 16px 0; color: var(--error-color, #c62828); font-size: .82rem; }
         .footer { height: 16px; }

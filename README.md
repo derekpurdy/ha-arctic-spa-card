@@ -28,7 +28,7 @@ A custom Home Assistant Lovelace card for the [Arctic Spas — Home Assistant In
 
 ### Water Care
 
-- Displays pH and ORP readings with their units and the corresponding status sensors. Click either reading to open its Home Assistant history; statuses containing `OK` are highlighted as good, and other statuses are highlighted for attention.
+- Displays pH and ORP readings with their units and the corresponding status sensors. Click either reading or the Power/Problem bubbles to open the corresponding Home Assistant history; statuses containing `OK` are highlighted as good, and other statuses are highlighted for attention.
 - Displays SpaBoy sanitizer production and the Boost Mode control, plus SpaBoy connectivity, filter suspension, filter status, filtration duration, filtration frequency, power in watts, and problem status.
 - Shows an online, offline, or unknown connection indicator and any active spa errors on either tab.
 
