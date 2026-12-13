@@ -60,6 +60,23 @@ const ENTITY_FIELDS = [
 ];
 const ENTITY_FIELD_KEYS = new Set(ENTITY_FIELDS.map(([name]) => name));
 
+const CHEMISTRY_COLOR_SEGMENTS = {
+  ph: [
+    { from: 6.2, color: "#db4437" },
+    { from: 6.8, color: "#ffa600" },
+    { from: 7.2, color: "#43a047" },
+    { from: 7.8, color: "#ffa600" },
+    { from: 8.2, color: "#db4437" },
+  ],
+  orp: [
+    { from: 350, color: "#db4437" },
+    { from: 400, color: "#ffa600" },
+    { from: 500, color: "#43a047" },
+    { from: 750, color: "#ffa600" },
+    { from: 900, color: "#db4437" },
+  ],
+};
+
 const ESCAPE_HTML = {
   "&": "&amp;",
   "<": "&lt;",
@@ -608,7 +625,20 @@ class ArcticSpaCard extends HTMLElement {
     const state = this._value(statusKey, "Unavailable");
     const value = this._value(key);
     const statusClass = state.toLowerCase().includes("ok") ? "good" : "caution";
-    const color = statusClass === "good" ? "var(--success-color, #429447)" : "var(--warning-color, #e1aa20)";
+    const segments = CHEMISTRY_COLOR_SEGMENTS[key];
+    const reading = Number(this._entity(key)?.state);
+    const segmentColor =
+      segments && Number.isFinite(reading)
+        ? segments.reduce(
+            (selectedColor, segment) => (reading >= segment.from ? segment.color : selectedColor),
+            segments[0].color,
+          )
+        : undefined;
+    const color =
+      segmentColor ??
+      (statusClass === "good"
+        ? "var(--success-color, #429447)"
+        : "var(--warning-color, #e1aa20)");
     const unavailable = !this._entity(key);
     return `
       <button class="chem-card ${statusClass}" type="button" data-history="${key}"
