@@ -35,6 +35,7 @@ const ENTITY_FIELDS = [
   ["filterStatus", "sensor"],
   ["filtrationDuration", "sensor"],
   ["filtrationFrequency", "sensor"],
+  ["easyMode", "button"],
   ["pump1State", "sensor"],
   ["pump2State", "sensor"],
   ["pump3State", "sensor"],
@@ -52,7 +53,6 @@ const ENTITY_FIELDS = [
   ["pump4", "switch"],
   ["pump5", "switch"],
   ["boost", "switch"],
-  ["easyMode", "button"],
 ];
 const ENTITY_FIELD_KEYS = new Set(ENTITY_FIELDS.map(([name]) => name));
 
@@ -122,9 +122,11 @@ class ArcticSpaCard extends HTMLElement {
       computeHelper: (schema) =>
         schema.name === "pumpCount"
           ? "Choose 1 to 5 pump controls. The integration provides entities for up to three."
-          : ENTITY_FIELD_KEYS.has(schema.name)
-            ? "Leave blank to use the default Arctic Spa entity."
-            : undefined,
+          : schema.name === "easyMode"
+            ? "Optional button for Spa Easy Mode. Defaults to button.spa_easy_mode when available."
+            : ENTITY_FIELD_KEYS.has(schema.name)
+              ? "Leave blank to use the default Arctic Spa entity."
+              : undefined,
     };
   }
 

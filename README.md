@@ -84,6 +84,7 @@ entities:
   temperature: sensor.arctic_spa_temperature
   setpoint: sensor.arctic_spa_setpoint
   temperatureControl: number.arctic_spa_temperature_setpoint
+  easyMode: button.spa_easy_mode
   connected: binary_sensor.arctic_spa_connected
   lights: switch.arctic_spa_lights
   pump1: switch.arctic_spa_pump_1_jets
