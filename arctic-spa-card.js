@@ -513,8 +513,8 @@ class ArcticSpaCard extends HTMLElement {
         .metric-label { overflow: hidden; color: var(--secondary-text-color); text-overflow: ellipsis; white-space: nowrap; font-size: .7rem; }
         .metric-value { font-size: .86rem; font-weight: 500; overflow-wrap: anywhere; }
         .metric-value small { color: var(--secondary-text-color); font-size: .76em; font-weight: 400; }
-        .status-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
-        .pill { padding: 6px 9px; border-radius: 14px; color: var(--secondary-text-color); background: var(--secondary-background-color); font-size: .68rem; }
+        .status-pills { display: grid; box-sizing: border-box; width: 100%; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-top: 10px; }
+        .pill { box-sizing: border-box; width: 100%; min-width: 0; overflow: hidden; padding: 6px 5px; border-radius: 14px; color: var(--secondary-text-color); background: var(--secondary-background-color); font-size: .62rem; text-overflow: ellipsis; white-space: nowrap; }
         .alert { margin: 16px 16px 0; padding: 10px 12px; border-radius: 10px; color: var(--error-color, #c62828); background: color-mix(in srgb, var(--error-color, #c62828) 10%, transparent); font-size: .82rem; }
         .message { margin: 12px 16px 0; color: var(--error-color, #c62828); font-size: .82rem; }
         .footer { height: 16px; }
