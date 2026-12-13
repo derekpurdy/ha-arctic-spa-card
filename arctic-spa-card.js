@@ -341,6 +341,10 @@ class ArcticSpaCard extends HTMLElement {
     const powerEntityId = this._entities().power;
     const powerDisplay =
       powerState === "Unavailable" ? powerState : `${powerState} ${this._unit("power") || "W"}`;
+    const spaboyConnectedStatus = this._value("spaboyConnected", "unknown");
+    const spaboyConnectedEntityId = this._entities().spaboyConnected;
+    const filterSuspensionStatus = this._value("filterSuspension", "unknown");
+    const filterSuspensionEntityId = this._entities().filterSuspension;
     const problemState = this._entity("problem")?.state;
     const problemEntityId = this._entities().problem;
     const problemStatus =
@@ -415,8 +419,10 @@ class ArcticSpaCard extends HTMLElement {
           ${this._metric("filtrationFrequency", "Cycles per day", "mdi:refresh")}
         </div>
         <div class="status-pills">
-          <span class="pill">SpaBoy connection: ${this._escape(this._value("spaboyConnected", "unknown"))}</span>
-          <span class="pill">Filter suspension: ${this._escape(this._value("filterSuspension", "unknown"))}</span>
+          <button class="pill" type="button" data-history="spaboyConnected"
+            aria-label="Show history for SpaBoy connection" title="SpaBoy connection: ${this._escape(spaboyConnectedStatus)}"${!spaboyConnectedEntityId ? " disabled" : ""}>SpaBoy connection: ${this._escape(spaboyConnectedStatus)}</button>
+          <button class="pill" type="button" data-history="filterSuspension"
+            aria-label="Show history for Filter suspension" title="Filter suspension: ${this._escape(filterSuspensionStatus)}"${!filterSuspensionEntityId ? " disabled" : ""}>Filter suspension: ${this._escape(filterSuspensionStatus)}</button>
           <button class="pill" type="button" data-history="power"
             aria-label="Show history for Power" title="Power: ${this._escape(powerDisplay)}"${!powerEntityId ? " disabled" : ""}>Power: ${this._escape(powerDisplay)}</button>
           <button class="pill" type="button" data-history="problem"
