@@ -361,7 +361,7 @@ class ArcticSpaCard extends HTMLElement {
       return this._pumpControl(pumpNumber);
     }).join("");
     const controlView = `
-      <section class="temperature-panel">
+      <section class="temperature-panel controls-temperature-panel">
         <div class="section-title"><ha-icon icon="mdi:thermometer"></ha-icon><h3>Temperature</h3></div>
         <div class="dial">
           <div class="dial-ring" style="--progress: ${progress}%"><div class="dial-center"></div></div>
@@ -378,7 +378,7 @@ class ArcticSpaCard extends HTMLElement {
         </div>
         <div class="filter-chip"><ha-icon icon="mdi:air-filter"></ha-icon>Filter: ${this._escape(this._value("filterStatus", "Unavailable"))}</div>
       </section>
-      <section class="section">
+      <section class="section controls-pump-section">
         <div class="section-title"><ha-icon icon="mdi:water"></ha-icon><h3>Pumps</h3></div>
         <div class="pump-panel">
           ${this._spaIllustration()}
@@ -437,6 +437,8 @@ class ArcticSpaCard extends HTMLElement {
         .tab { min-height: 36px; border: 0; border-radius: 8px; color: var(--secondary-text-color); background: transparent; font: inherit; font-size: .72rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; cursor: pointer; }
         .tab.active { color: var(--text-primary-color, white); background: var(--primary-color); }
         .temperature-panel { margin: 0 12px; padding: 18px 16px 14px; border: 1px solid var(--divider-color); border-radius: 16px; background: var(--card-background-color, var(--ha-card-background, white)); text-align: center; }
+        .controls-temperature-panel { padding-top: 14px; padding-bottom: 10px; }
+        .controls-temperature-panel .dial { width: min(200px, 68vw); }
         .section-title { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
         .section-title ha-icon { color: var(--secondary-text-color); --mdc-icon-size: 18px; }
         .section-title h3 { margin: 0; font-size: .9rem; font-weight: 600; }
@@ -458,7 +460,10 @@ class ArcticSpaCard extends HTMLElement {
         .filter-chip ha-icon { --mdc-icon-size: 15px; }
         .section { padding: 18px 16px 0; }
         .section .section-title { margin-bottom: 10px; }
+        .controls-pump-section { padding-top: 12px; }
+        .controls-pump-section .section-title { margin-bottom: 8px; }
         .controls { display: grid; grid-template-columns: 1fr; gap: 8px; margin-top: 12px; }
+        .controls-pump-section .controls { margin-top: 8px; }
         .control { display: flex; align-items: center; gap: 9px; min-width: 0; min-height: 48px; padding: 10px; border: 1px solid var(--divider-color); border-radius: 12px; color: var(--primary-text-color); background: var(--card-background-color, var(--ha-card-background, white)); text-align: left; cursor: pointer; font: inherit; }
         .control ha-icon { flex: 0 0 auto; color: var(--secondary-text-color); --mdc-icon-size: 20px; }
         .control span:nth-of-type(1) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .8rem; }
@@ -467,21 +472,28 @@ class ArcticSpaCard extends HTMLElement {
         .control.active ha-icon, .control.active .control-state { color: var(--primary-color); }
         .control:disabled { opacity: .55; cursor: not-allowed; }
         .light-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 56px; padding: 8px 12px; border: 1px solid var(--divider-color); border-radius: 28px; color: var(--primary-text-color); background: var(--card-background-color, var(--ha-card-background, white)); }
+        .controls-pump-section .light-row { min-height: 36px; padding: 4px 10px; }
         .light-label { display: flex; align-items: center; gap: 9px; font-size: .9rem; font-weight: 600; }
         .light-label ha-icon { color: var(--secondary-text-color); --mdc-icon-size: 21px; }
         .light-toggle { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 92px; min-height: 38px; padding: 4px 10px 4px 4px; border: 0; border-radius: 22px; color: var(--primary-text-color); background: var(--secondary-background-color); cursor: pointer; font: inherit; }
+        .controls-pump-section .light-toggle { gap: 6px; min-height: 28px; padding: 2px 8px 2px 2px; }
         .light-toggle.active { flex-direction: row-reverse; color: var(--text-primary-color, white); background: var(--primary-color); }
         .light-toggle-thumb { flex: 0 0 30px; width: 30px; height: 30px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgb(0 0 0 / 35%); }
+        .controls-pump-section .light-toggle-thumb { flex-basis: 24px; width: 24px; height: 24px; }
         .light-toggle-state { font-size: .72rem; font-weight: 700; letter-spacing: .03em; text-transform: uppercase; white-space: nowrap; }
         .light-toggle:disabled { opacity: .55; cursor: not-allowed; }
         .pump-panel { padding: 12px; border: 1px solid var(--divider-color); border-radius: 15px; background: var(--card-background-color, var(--ha-card-background, white)); }
+        .controls-pump-section .pump-panel { padding: 10px; }
         .spa-illustration { display: grid; place-items: center; box-sizing: border-box; width: 100%; height: 142px; margin-bottom: 12px; padding: 0; border: 0; border-radius: 12px; color: inherit; background: radial-gradient(ellipse at center, color-mix(in srgb, var(--primary-color) 12%, var(--secondary-background-color)) 0%, var(--secondary-background-color) 72%); font: inherit; }
+        .controls-pump-section .spa-illustration { height: 96px; margin-bottom: 8px; }
         .spa-illustration-button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; cursor: pointer; }
         .spa-illustration-button:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 2px; }
         .spa-illustration ha-icon { color: var(--primary-color); opacity: .78; --mdc-icon-size: 112px; }
+        .controls-pump-section .spa-illustration ha-icon { --mdc-icon-size: 72px; }
         .spa-illustration-label { color: var(--primary-color); font-size: .75rem; font-weight: 700; letter-spacing: .08em; line-height: 1; }
         .pump-buttons { display: grid; grid-template-columns: repeat(var(--pump-count), minmax(0, 1fr)); gap: 8px; }
         .pump-button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; min-width: 0; min-height: 64px; padding: 7px 3px; border: 1px solid var(--divider-color); border-radius: 12px; color: var(--primary-text-color); background: var(--secondary-background-color); cursor: pointer; font: inherit; }
+        .controls-pump-section .pump-button { min-height: 56px; padding: 6px 3px; }
         .pump-button-main { display: flex; align-items: center; justify-content: center; gap: 5px; font-size: 1rem; font-weight: 700; line-height: 1; }
         .pump-button-main ha-icon { color: var(--secondary-text-color); --mdc-icon-size: 22px; }
         .pump-state { max-width: 100%; overflow: hidden; color: var(--secondary-text-color); font-size: .58rem; line-height: 1; text-overflow: ellipsis; white-space: nowrap; }
