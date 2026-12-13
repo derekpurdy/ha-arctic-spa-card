@@ -338,9 +338,11 @@ class ArcticSpaCard extends HTMLElement {
     const sanitizerStatus =
       spaboyProducing === "on" ? "producing" : spaboyProducing === "off" ? "idle" : "unavailable";
     const powerState = this._value("power", "Unavailable");
+    const powerEntityId = this._entities().power;
     const powerDisplay =
       powerState === "Unavailable" ? powerState : `${powerState} ${this._unit("power") || "W"}`;
     const problemState = this._entity("problem")?.state;
+    const problemEntityId = this._entities().problem;
     const problemStatus =
       problemState === "off" ? "OK" : problemState === "on" ? "Detected" : "Unavailable";
     const title = this._escape(this._config.title || "Arctic Spa");
@@ -416,9 +418,9 @@ class ArcticSpaCard extends HTMLElement {
           <span class="pill">SpaBoy connection: ${this._escape(this._value("spaboyConnected", "unknown"))}</span>
           <span class="pill">Filter suspension: ${this._escape(this._value("filterSuspension", "unknown"))}</span>
           <button class="pill" type="button" data-history="power"
-            aria-label="Show history for Power" title="Power: ${this._escape(powerDisplay)}"${!this._entity("power") ? " disabled" : ""}>Power: ${this._escape(powerDisplay)}</button>
+            aria-label="Show history for Power" title="Power: ${this._escape(powerDisplay)}"${!powerEntityId ? " disabled" : ""}>Power: ${this._escape(powerDisplay)}</button>
           <button class="pill" type="button" data-history="problem"
-            aria-label="Show history for Problem" title="Problem: ${this._escape(problemStatus)}"${!this._entity("problem") ? " disabled" : ""}>Problem: ${this._escape(problemStatus)}</button>
+            aria-label="Show history for Problem" title="Problem: ${this._escape(problemStatus)}"${!problemEntityId ? " disabled" : ""}>Problem: ${this._escape(problemStatus)}</button>
         </div>
       </section>`;
 
@@ -574,7 +576,7 @@ class ArcticSpaCard extends HTMLElement {
       button.addEventListener("click", () => {
         const key = button.dataset.history;
         const entityId = this._entities()[key];
-        if (!entityId || !this._entity(key)) return;
+        if (!entityId) return;
 
         this.dispatchEvent(
           new CustomEvent("hass-more-info", {
