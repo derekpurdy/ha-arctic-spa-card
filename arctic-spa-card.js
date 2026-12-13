@@ -9,6 +9,8 @@ const DEFAULT_ENTITIES = {
   filterStatus: "sensor.arctic_spa_filter_status",
   filtrationDuration: "sensor.arctic_spa_filtration_duration",
   filtrationFrequency: "sensor.arctic_spa_filtration_frequency",
+  power: "sensor.spa_power",
+  problem: "binary_sensor.spa_problem",
   pump1State: "sensor.arctic_spa_pump_1_state",
   pump2State: "sensor.arctic_spa_pump_2_state",
   pump3State: "sensor.arctic_spa_pump_3_state",
@@ -35,6 +37,8 @@ const ENTITY_FIELDS = [
   ["filterStatus", "sensor"],
   ["filtrationDuration", "sensor"],
   ["filtrationFrequency", "sensor"],
+  ["power", "sensor"],
+  ["problem", "binary_sensor"],
   ["easyMode", "button"],
   ["pump1State", "sensor"],
   ["pump2State", "sensor"],
@@ -77,6 +81,8 @@ const CONFIG_LABELS = {
   filterStatus: "Filter status",
   filtrationDuration: "Filtration duration",
   filtrationFrequency: "Filtration frequency",
+  power: "Power sensor",
+  problem: "Problem sensor",
   pump1State: "Pump 1 state",
   pump2State: "Pump 2 state",
   pump3State: "Pump 3 state",
@@ -293,6 +299,7 @@ class ArcticSpaCard extends HTMLElement {
         data-button-press="easyMode" aria-label="Activate Spa Easy Mode"
         title="Activate Spa Easy Mode">
         <ha-icon icon="mdi:hot-tub" aria-hidden="true"></ha-icon>
+        <span class="spa-illustration-label" aria-hidden="true">EZ</span>
       </button>`;
   }
 
@@ -330,6 +337,12 @@ class ArcticSpaCard extends HTMLElement {
     const spaboyProducing = this._value("spaboyProducing", "unknown");
     const sanitizerStatus =
       spaboyProducing === "on" ? "producing" : spaboyProducing === "off" ? "idle" : "unavailable";
+    const powerState = this._value("power", "Unavailable");
+    const powerDisplay =
+      powerState === "Unavailable" ? powerState : `${powerState} ${this._unit("power") || "W"}`;
+    const problemState = this._entity("problem")?.state;
+    const problemStatus =
+      problemState === "off" ? "OK" : problemState === "on" ? "Detected" : "Unavailable";
     const title = this._escape(this._config.title || "Arctic Spa");
     const isWaterCare = this._activeTab === "water-care";
     const pumpCount = this._config.pumpCount ?? 3;
@@ -402,6 +415,8 @@ class ArcticSpaCard extends HTMLElement {
         <div class="status-pills">
           <span class="pill">SpaBoy connection: ${this._escape(this._value("spaboyConnected", "unknown"))}</span>
           <span class="pill">Filter suspension: ${this._escape(this._value("filterSuspension", "unknown"))}</span>
+          <span class="pill">Power: ${this._escape(powerDisplay)}</span>
+          <span class="pill">Problem: ${this._escape(problemStatus)}</span>
         </div>
       </section>`;
 
@@ -461,9 +476,10 @@ class ArcticSpaCard extends HTMLElement {
         .light-toggle:disabled { opacity: .55; cursor: not-allowed; }
         .pump-panel { padding: 12px; border: 1px solid var(--divider-color); border-radius: 15px; background: var(--card-background-color, var(--ha-card-background, white)); }
         .spa-illustration { display: grid; place-items: center; box-sizing: border-box; width: 100%; height: 142px; margin-bottom: 12px; padding: 0; border: 0; border-radius: 12px; color: inherit; background: radial-gradient(ellipse at center, color-mix(in srgb, var(--primary-color) 12%, var(--secondary-background-color)) 0%, var(--secondary-background-color) 72%); font: inherit; }
-        .spa-illustration-button { cursor: pointer; }
+        .spa-illustration-button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; cursor: pointer; }
         .spa-illustration-button:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 2px; }
         .spa-illustration ha-icon { color: var(--primary-color); opacity: .78; --mdc-icon-size: 112px; }
+        .spa-illustration-label { color: var(--primary-color); font-size: .75rem; font-weight: 700; letter-spacing: .08em; line-height: 1; }
         .pump-buttons { display: grid; grid-template-columns: repeat(var(--pump-count), minmax(0, 1fr)); gap: 8px; }
         .pump-button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; min-width: 0; min-height: 64px; padding: 7px 3px; border: 1px solid var(--divider-color); border-radius: 12px; color: var(--primary-text-color); background: var(--secondary-background-color); cursor: pointer; font: inherit; }
         .pump-button-main { display: flex; align-items: center; justify-content: center; gap: 5px; font-size: 1rem; font-weight: 700; line-height: 1; }

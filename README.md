@@ -29,7 +29,7 @@ A custom Home Assistant Lovelace card for the [Arctic Spas — Home Assistant In
 ### Water Care
 
 - Displays pH and ORP readings with their units and the corresponding status sensors. Click either reading to open its Home Assistant history; statuses containing `OK` are highlighted as good, and other statuses are highlighted for attention.
-- Displays SpaBoy sanitizer production and the Boost Mode control, plus SpaBoy connectivity, filter suspension, filter status, filtration duration, and filtration frequency.
+- Displays SpaBoy sanitizer production and the Boost Mode control, plus SpaBoy connectivity, filter suspension, filter status, filtration duration, filtration frequency, power in watts, and problem status.
 - Shows an online, offline, or unknown connection indicator and any active spa errors on either tab.
 
 Missing or unknown entity data uses field-specific fallback text, and missing or unavailable switches are disabled. Service-call failures appear on the card and are logged in the browser console.
@@ -85,6 +85,8 @@ entities:
   setpoint: sensor.arctic_spa_setpoint
   temperatureControl: number.arctic_spa_temperature_setpoint
   easyMode: button.spa_easy_mode
+  power: sensor.spa_power
+  problem: binary_sensor.spa_problem
   connected: binary_sensor.arctic_spa_connected
   lights: switch.arctic_spa_lights
   pump1: switch.arctic_spa_pump_1_jets
@@ -121,6 +123,8 @@ The defaults below match entity IDs created by the integration for its default *
 | `filterStatus` | `sensor.arctic_spa_filter_status` | Filter state in both views. |
 | `filtrationDuration` | `sensor.arctic_spa_filtration_duration` | Filtration duration reading. |
 | `filtrationFrequency` | `sensor.arctic_spa_filtration_frequency` | Filtration cycles per day reading. |
+| `power` | `sensor.spa_power` | Spa power reading; displays the entity's unit or W if no unit is reported. |
+| `problem` | `binary_sensor.spa_problem` | Problem status; `off` displays OK and `on` displays Detected. |
 | `pump1State` | `sensor.arctic_spa_pump_1_state` | Pump 1 off/low/high state. |
 | `pump2State` | `sensor.arctic_spa_pump_2_state` | Pump 2 off/low/high state. |
 | `pump3State` | `sensor.arctic_spa_pump_3_state` | Pump 3 off/low/high state. |
