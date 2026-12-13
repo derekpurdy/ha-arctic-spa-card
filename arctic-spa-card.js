@@ -358,8 +358,8 @@ class ArcticSpaCard extends HTMLElement {
       <section class="section chemistry-section">
         <div class="brand-mark">SPA BOY <ha-icon icon="mdi:flask-outline"></ha-icon></div>
         <div class="chemistry-grid">
-          ${this._chemistryCard("ph", "pH", "mdi:test-tube", "phStatus")}
           ${this._chemistryCard("orp", "ORP", "mdi:flash", "orpStatus")}
+          ${this._chemistryCard("ph", "pH", "mdi:test-tube", "phStatus")}
         </div>
         <div class="care-card">
           <div class="care-title"><ha-icon icon="mdi:water-sync"></ha-icon><span>SpaBoy sanitizer</span></div>
