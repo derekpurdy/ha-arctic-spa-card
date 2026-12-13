@@ -22,6 +22,7 @@ A custom Home Assistant Lovelace card for the [Arctic Spas — Home Assistant In
 - Displays current water temperature and the target setpoint in a temperature dial with a blue-to-red gradient and five evenly spaced range labels.
 - Raises or lowers the target using the integration's Temperature Setpoint number entity. The card reads the number entity's unit, minimum, maximum, and step when available.
 - Shows 1–5 numbered pump buttons in a spa-themed panel, configurable with `pumpCount` (default: 3), plus a full-width Lights row with a switch-style button. Pump buttons display the reported `Off`, `Low`, or `High` state from their state sensors; turning a pump switch on commands high speed, and turning it off commands off.
+- Uses the spa illustration to activate Spa Easy Mode when `button.spa_easy_mode` is available. The button can be selected or overridden in the visual editor; without an available entity, the illustration remains decorative.
 - The referenced integration provides entities for up to three pumps. Pumps 4 and 5 require custom switch entity overrides; optional state sensor overrides can provide their displayed states.
 - Shows the current filter status.
 
@@ -136,6 +137,7 @@ The defaults below match entity IDs created by the integration for its default *
 | `pump4` | None | Optional Pump 4 switch; provide a custom entity ID to control it. |
 | `pump5` | None | Optional Pump 5 switch; provide a custom entity ID to control it. |
 | `boost` | `switch.arctic_spa_boost_mode` | Boost Mode toggle. |
+| `easyMode` | `button.spa_easy_mode` when available | Presses Spa Easy Mode. Automatically used when present; otherwise leave unconfigured or select an entity in the visual editor. |
 
 Set `pumpCount` to an integer from 1 to 5 to choose how many pump controls to
 show. The default is 3. The referenced integration currently provides entities

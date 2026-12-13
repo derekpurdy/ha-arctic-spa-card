@@ -52,6 +52,7 @@ const ENTITY_FIELDS = [
   ["pump4", "switch"],
   ["pump5", "switch"],
   ["boost", "switch"],
+  ["easyMode", "button"],
 ];
 const ENTITY_FIELD_KEYS = new Set(ENTITY_FIELDS.map(([name]) => name));
 
@@ -93,6 +94,7 @@ const CONFIG_LABELS = {
   pump4: "Pump 4 switch",
   pump5: "Pump 5 switch",
   boost: "Boost mode switch",
+  easyMode: "Spa Easy Mode button",
 };
 
 class ArcticSpaCard extends HTMLElement {
@@ -170,9 +172,13 @@ class ArcticSpaCard extends HTMLElement {
 
   _entities() {
     const configured = this._config.entities;
+    const entities = { ...DEFAULT_ENTITIES };
+    if (this._hass?.states?.["button.spa_easy_mode"]) {
+      entities.easyMode = "button.spa_easy_mode";
+    }
     return configured && typeof configured === "object" && !Array.isArray(configured)
-      ? { ...DEFAULT_ENTITIES, ...configured }
-      : DEFAULT_ENTITIES;
+      ? { ...entities, ...configured }
+      : entities;
   }
 
   _entity(key) {
@@ -273,6 +279,21 @@ class ArcticSpaCard extends HTMLElement {
       </button>`;
   }
 
+  _spaIllustration() {
+    const entityId = this._entities().easyMode;
+    const entity = this._entity("easyMode");
+    const available = entityId && entity && entity.state !== "unavailable";
+    if (!available) {
+      return `<div class="spa-illustration" aria-hidden="true"><ha-icon icon="mdi:hot-tub"></ha-icon></div>`;
+    }
+    return `
+      <button class="spa-illustration spa-illustration-button" type="button"
+        data-button-press="easyMode" aria-label="Activate Spa Easy Mode"
+        title="Activate Spa Easy Mode">
+        <ha-icon icon="mdi:hot-tub" aria-hidden="true"></ha-icon>
+      </button>`;
+  }
+
   _render() {
     if (!this.shadowRoot || !this._config) return;
 
@@ -345,7 +366,7 @@ class ArcticSpaCard extends HTMLElement {
       <section class="section">
         <div class="section-title"><ha-icon icon="mdi:water"></ha-icon><h3>Pumps</h3></div>
         <div class="pump-panel">
-          <div class="spa-illustration" aria-hidden="true"><ha-icon icon="mdi:hot-tub"></ha-icon></div>
+          ${this._spaIllustration()}
           <div class="pump-buttons" role="group" aria-label="Pump controls" style="--pump-count: ${pumpCount}">
             ${pumpControls}
           </div>
@@ -437,7 +458,9 @@ class ArcticSpaCard extends HTMLElement {
         .light-toggle-state { font-size: .72rem; font-weight: 700; letter-spacing: .03em; text-transform: uppercase; white-space: nowrap; }
         .light-toggle:disabled { opacity: .55; cursor: not-allowed; }
         .pump-panel { padding: 12px; border: 1px solid var(--divider-color); border-radius: 15px; background: var(--card-background-color, var(--ha-card-background, white)); }
-        .spa-illustration { display: grid; place-items: center; height: 142px; margin-bottom: 12px; border-radius: 12px; background: radial-gradient(ellipse at center, color-mix(in srgb, var(--primary-color) 12%, var(--secondary-background-color)) 0%, var(--secondary-background-color) 72%); }
+        .spa-illustration { display: grid; place-items: center; box-sizing: border-box; width: 100%; height: 142px; margin-bottom: 12px; padding: 0; border: 0; border-radius: 12px; color: inherit; background: radial-gradient(ellipse at center, color-mix(in srgb, var(--primary-color) 12%, var(--secondary-background-color)) 0%, var(--secondary-background-color) 72%); font: inherit; }
+        .spa-illustration-button { cursor: pointer; }
+        .spa-illustration-button:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 2px; }
         .spa-illustration ha-icon { color: var(--primary-color); opacity: .78; --mdc-icon-size: 112px; }
         .pump-buttons { display: grid; grid-template-columns: repeat(var(--pump-count), minmax(0, 1fr)); gap: 8px; }
         .pump-button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; min-width: 0; min-height: 64px; padding: 7px 3px; border: 1px solid var(--divider-color); border-radius: 12px; color: var(--primary-text-color); background: var(--secondary-background-color); cursor: pointer; font: inherit; }
@@ -530,6 +553,9 @@ class ArcticSpaCard extends HTMLElement {
     this.shadowRoot.querySelectorAll("[data-control]").forEach((button) => {
       button.addEventListener("click", this._handleClick);
     });
+    this.shadowRoot.querySelectorAll("[data-button-press]").forEach((button) => {
+      button.addEventListener("click", this._handleButtonPress.bind(this));
+    });
     this.shadowRoot.querySelectorAll("[data-step]").forEach((button) => {
       button.addEventListener("click", this._handleTemperatureStep.bind(this));
     });
@@ -565,6 +591,24 @@ class ArcticSpaCard extends HTMLElement {
     } catch (error) {
       this._error = `Could not control ${key}. Check Home Assistant logs and entity availability.`;
       console.error("Arctic Spa card failed to call switch service.", error);
+    }
+    this._render();
+  }
+
+  async _handleButtonPress(event) {
+    const key = event.currentTarget.dataset.buttonPress;
+    const entityId = this._entities()[key];
+    const entity = this._entity(key);
+    if (!entityId || !entity || entity.state === "unavailable" || !this._hass) return;
+
+    try {
+      await this._hass.callService("button", "press", {
+        entity_id: entityId,
+      });
+      this._error = "";
+    } catch (error) {
+      this._error = "Could not activate Spa Easy Mode. Check Home Assistant logs and entity availability.";
+      console.error("Arctic Spa card failed to press Spa Easy Mode.", error);
     }
     this._render();
   }
@@ -637,6 +681,12 @@ class ArcticSpaCardEditor extends HTMLElement {
           data[name] = entities[name];
         }
       }
+    }
+    if (
+      !Object.prototype.hasOwnProperty.call(entities ?? {}, "easyMode") &&
+      this._hass?.states?.["button.spa_easy_mode"]
+    ) {
+      data.easyMode = "button.spa_easy_mode";
     }
     form.data = data;
     const configForm = ArcticSpaCard.getConfigForm();
